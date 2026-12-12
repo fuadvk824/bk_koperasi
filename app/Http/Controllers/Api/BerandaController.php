@@ -50,7 +50,7 @@ class BerandaController extends Controller
             ],
             'ringkasan' => [
                 'total_simpanan' => (float) $totalSimpanan,
-                'shu' => 0,
+                'shu' =>  (float) ($totalSimpanan * 0.03),
             ],
             'transaksi' => $transaksi,
             'surat_terbaru' => $suratTerbaru ? [
