@@ -8,6 +8,7 @@ export type Anggota = {
     simpanan_wajib: number;
     simpanan_sukarela: number;
     simpanan_modal: number;
+    simpanan_penarikan: number;
     sisa_simpanan: number;
     status: 'active' | 'inactive';
 };

@@ -26,10 +26,10 @@ class AnggotaResource extends JsonResource
             'simpanan_wajib' => $this->simpanan_sum_simpanan_wajib ?? 0,
             'simpanan_sukarela' => $this->simpanan_sum_simpanan_sukarela ?? 0,
             'simpanan_modal' => $this->simpanan_sum_simpanan_modal ?? 0,
+            'simpanan_penarikan' => $this->simpanan_sum_simpanan_penarikan ?? 0,
 
             'total_pinjaman' => $totalPinjaman,
             'total_angsuran' => $this->angsuran_sum_jumlah_bayar ?? 0,
-
 
             'sisa_simpanan' => $totalSimpanan - $totalPinjaman,
             'status' => $this->status,

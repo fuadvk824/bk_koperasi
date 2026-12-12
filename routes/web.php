@@ -6,6 +6,7 @@ use App\Http\Controllers\Web\AngsuranController;
 use App\Http\Controllers\Web\BerandaController;
 use App\Http\Controllers\Web\DevAktiflamaDatabaruController;
 use App\Http\Controllers\Web\DevInactiveNodataController;
+use App\Http\Controllers\Web\LetterController;
 use App\Http\Controllers\Web\PinjamanApprovalController;
 use App\Http\Controllers\Web\PinjamanController;
 use App\Http\Controllers\Web\RiwayatAktivitasController;
@@ -48,13 +49,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware(['role:super-admin|admin|trial-user'])->group(function () {
         Route::get('/dashboard', [BerandaController::class, 'index'])->name('dashboard');
 
+        Route::prefix('letter')
+            ->name('letter.')
+            ->group(function () {
+                Route::get('/', [LetterController::class, 'index'])
+                    ->name('index');
+                Route::post('/', [LetterController::class, 'store'])
+                    ->name('store');
+            });
+
         Route::prefix('simpanan')
             ->name('simpanan.')
             ->group(function () {
                 Route::get('/', [SimpananController::class, 'index'])->name('index');
                 Route::post('/', [SimpananController::class, 'store'])->name('store');
                 Route::put('/{simpanan}', [SimpananController::class, 'update'])->name('update');
-               
 
                 Route::patch('/{simpanan}/status', [SimpananApprovalController::class, 'updateStatus',])->name('updateStatus');
 
@@ -128,7 +137,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
                     '/inactive-nodata/bulk-delete',
                     [DevInactiveNodataController::class, 'bulkDestroy']
                 )->name('inactive-nodata.bulk-destroy');
-
             });
     });
 });

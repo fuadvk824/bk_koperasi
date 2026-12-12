@@ -56,4 +56,9 @@ class User extends Authenticatable
     {
         return $this->belongsTo(Office::class);
     }
+
+    public function uploadedPiagams()
+    {
+        return $this->hasMany(Letter::class, 'uploaded_by');
+    }
 }

@@ -21,7 +21,7 @@ return [
 
     // 'allowed_origins' => ['https://posf.bisakulak.my.id'],
     'allowed_origins' => ['*'],
-    
+      
     'allowed_origins_patterns' => [],
     'allowed_headers' => ['*'],
     'exposed_headers' => [],

@@ -9,6 +9,7 @@ import {
     Store,
     ShieldCheck,
     FolderCode,
+    FileText,
 } from 'lucide-react';
 
 import AppLogo from '@/components/app-logo';
@@ -55,6 +56,12 @@ export function AppSidebar() {
             href: '/dashboard',
             icon: LayoutGrid,
             roles: ['super-admin', 'admin', 'trial-user'],
+        },
+        {
+            title: 'Ketentuan Koperasi',
+            href: '/letter',
+            icon: FileText,
+             roles: ['super-admin', 'admin', 'trial-user'],
         },
         {
             title: 'Data Anggota',
@@ -131,7 +138,6 @@ export function AppSidebar() {
                     title: 'Nonaktif Tanpa Data',
                     href: '/inactive-nodata',
                 },
-                 
             ],
         },
     ];

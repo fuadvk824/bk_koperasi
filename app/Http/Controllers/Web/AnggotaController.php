@@ -23,7 +23,6 @@ class AnggotaController extends Controller
 
         $anggota = User::query()
             ->with('office:id,name')
-            // ->where('status', 'active')
 
             ->when($request->search, function ($q) use ($request) {
                 $q->where('name', 'like', '%' . $request->search . '%');
@@ -60,6 +59,14 @@ class AnggotaController extends Controller
                 ],
                 'jumlah',
             )
+            ->withSum(
+                [
+                    'simpanan as simpanan_sum_simpanan_penarikan' => function ($q) {
+                        $q->where('jenis', 'penarikan');
+                    },
+                ],
+                'jumlah',
+            )
             ->withSum('pinjaman', 'sisa_pinjaman')
             ->withSum(
                 [
@@ -92,6 +99,7 @@ class AnggotaController extends Controller
         if (!$admin || !$admin->hasAnyRole(['super-admin', 'admin'])) {
             return;
         }
+
         $validated = $request->validate([
             'inactive_at' => ['required', 'date'],
         ]);

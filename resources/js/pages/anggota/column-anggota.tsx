@@ -40,6 +40,11 @@ export const columnAnggota = (): ColumnDef<Anggota>[] => [
         cell: ({ row }) => formatRupiah(row.original.simpanan_modal),
     },
     {
+        accessorKey: 'simpanan_penarikan',
+        header: 'Simpanan Penarikan',
+        cell: ({ row }) => formatRupiah(row.original.simpanan_penarikan),
+    },
+    {
         accessorKey: 'total_pinjaman',
         header: 'Sisa Pinjaman',
         cell: ({ row }) => formatRupiah(row.original.total_pinjaman),
@@ -49,18 +54,18 @@ export const columnAnggota = (): ColumnDef<Anggota>[] => [
         header: 'Angsuran Terbayar',
         cell: ({ row }) => formatRupiah(row.original.total_angsuran),
     },
-   {
-    id: 'action',
-    header: 'Action',
-    cell: ({ row }) => {
-        return (
-            <KeluarButton
-                userId={row.original.id}
-                nama={row.original.nama}
-                sisaSimpanan={row.original.sisa_simpanan}
-                status={row.original.status}
-            />
-        );
+    {
+        id: 'action',
+        header: 'Action',
+        cell: ({ row }) => {
+            return (
+                <KeluarButton
+                    userId={row.original.id}
+                    nama={row.original.nama}
+                    sisaSimpanan={row.original.sisa_simpanan}
+                    status={row.original.status}
+                />
+            );
+        },
     },
-},
 ];

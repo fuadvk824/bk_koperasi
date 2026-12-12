@@ -150,7 +150,7 @@ function SidebarProvider({
 
         className={cn(
             "group/sidebar-wrapper flex min-h-svh w-full",
-            "bg-gradient-to-br from-[#020617] via-[#065F46] to-[#10B981]",
+            "bg-gradient-to-br from-[#020617] via-[#065F46] to-[#10B981] bg-fixed",
             className
         )}
         // className={cn(
