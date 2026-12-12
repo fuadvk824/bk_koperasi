@@ -1,7 +1,7 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { useRoute } from '@/lib/route';
 import type { VisibilityState } from '@tanstack/react-table';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { DataTable } from '@/components/table/datatable';
 import { Button } from '@/components/ui/button';
@@ -25,7 +25,7 @@ interface Option {
     id: number;
     name: string;
 }
- 
+
 interface Props {
     simpanan: {
         data: Simpanan[];
@@ -42,12 +42,7 @@ interface Props {
     total: number;
 }
 
-export default function Index({
-    simpanan,
-    filters,
-    offices,
-    total,
-}: Props) {
+export default function Index({ simpanan, filters, offices, total }: Props) {
     const route = useRoute();
     const { auth } = usePage().props as any;
     const trial = auth?.roles?.some((r: string) => r === 'trial-user');
@@ -69,6 +64,25 @@ export default function Index({
         exportRoute: 'simpanan.approval.export',
         allColumns: ['jenis', 'jumlah', 'tanggal'],
     });
+    const searchTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const handleSearchChange = (value: string) => {
+        setLocalFilters((prev) => ({
+            ...prev,
+            search: value,
+        }));
+
+        if (searchTimeout.current) {
+            clearTimeout(searchTimeout.current);
+        }
+
+        if (value.trim().length < 3 && value.trim().length !== 0) {
+            return;
+        }
+
+        searchTimeout.current = setTimeout(() => {
+            handleFilterChange({ ...localFilters, search: value }, setLocalFilters, 'search', value);
+        }, 500);
+    };
     const handleResetFilters = () => {
         setIsRefreshing(true);
 
@@ -107,7 +121,6 @@ export default function Index({
                         <Button disabled variant="outline" onClick={() => handleExport(columnVisibility)}>
                             <FileSpreadsheet className="h-4 w-4" /> <span className="hidden sm:inline">Export</span>
                         </Button>
-
                     </div>
                 </div>
 
@@ -115,22 +128,19 @@ export default function Index({
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                         <div>
                             <Label className="font-bold text-bk-dev">Total Simpanan Approval</Label>
-                            <Input
-                                value={formatRupiah(total)}
-                                disabled
-                                className="border-bk-dev font-bold text-bk-dev"
-                            />
+                            <Input value={formatRupiah(total)} disabled className="border-bk-dev font-bold text-bk-dev" />
                         </div>
                     </div>
 
                     <div className="h-px w-full border-t" />
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                         <div>
-                            <Label>Search</Label>
+                            <Label>Nama Anggota</Label>
                             <Input
+                                placeholder="Masukkan (min. 3 huruf)..."
                                 value={localFilters.search}
-                                onChange={(e) => handleFilterChange(localFilters, setLocalFilters, 'search', e.target.value)}
-                                placeholder="Cari nama anggota..."
+                                onChange={(e) => handleSearchChange(e.target.value)}
+                                className="h-7 p-4 placeholder:text-xs"
                             />
                         </div>
                         <div>
@@ -154,7 +164,7 @@ export default function Index({
                                 </SelectContent>
                             </Select>
                         </div>
-                    
+
                         <div>
                             <Label>Periode</Label>
 

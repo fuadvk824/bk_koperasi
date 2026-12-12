@@ -89,13 +89,6 @@ class UserController extends Controller
                 ];
             });
 
-        // $pengaturanKoperasi = PengaturanKoperasi::firstOrCreate(
-        //     [],
-        //     [
-        //         'simpanan_wajib' => 0,
-        //         'bunga_pinjaman' => 0,
-        //     ]
-        // );
         $today = now()->toDateString();
 
         $pengaturanKoperasi = PengaturanKoperasi::where(function ($query) use ($today) {
@@ -387,7 +380,6 @@ class UserController extends Controller
             'User berhasil diperbarui.'
         );
     }
-
 
     private function isValidEmailDomain($email)
     {

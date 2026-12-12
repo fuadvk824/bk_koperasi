@@ -60,7 +60,8 @@ class SimpananController extends Controller
         $simpananWajib = (clone $query)->where('jenis', 'wajib')->sum('jumlah');
         $simpananSukarela = (clone $query)->where('jenis', 'sukarela')->sum('jumlah');
         $simpananModal = (clone $query)->where('jenis', 'modal')->sum('jumlah');
-        $totalSimpanan = $simpananWajib + $simpananSukarela + $simpananModal;
+        $simpananPenarikan = (clone $query)->where('jenis', 'penarikan')->sum('jumlah');
+        $totalSimpanan = $simpananWajib + $simpananSukarela + $simpananModal +  $simpananPenarikan;
 
         /* ______________________________________________________________
         |
@@ -99,6 +100,13 @@ class SimpananController extends Controller
         $tanggalAkhir = $request->end_date
             ? Carbon::parse($request->end_date)->endOfDay()
             : now()->endOfMonth();
+
+        $userAwal = User::query()
+            ->select('id', 'name')
+            ->whereNotIn('id', [1, 98])
+            ->where('status', 'active')
+            ->orderBy('name')
+            ->get();
 
         $anggota = User::query()
             ->whereNotIn('id', [1, 98])
@@ -185,12 +193,13 @@ class SimpananController extends Controller
                 'statusUser' => $request->statusUser,
                 'perPage' => $perPage,
             ],
-            'users' => User::select('id', 'name')->get(),
+            'users' => $userAwal,
             'offices' => Office::select('id', 'name')->orderBy('name')->get(),
             'simpananWajib' => (float) $simpananWajib,
             'simpananSukarela' => (float) $simpananSukarela,
-            'totalSimpanan' => (float) $totalSimpanan,
             'simpananModal' => (float) $simpananModal,
+            'simpananPenarikan' => (float) $simpananPenarikan,
+            'totalSimpanan' => (float) $totalSimpanan,
 
             'simpananWajibSetting' => (float) $simpananWajibSetting,
 

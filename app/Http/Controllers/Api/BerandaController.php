@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class BerandaController extends Controller
 {
@@ -36,6 +37,11 @@ class BerandaController extends Controller
                 ];
             });
 
+        $suratTerbaru = DB::table('letters')
+            ->where('active', true)
+            ->orderByDesc('version')
+            ->first();
+
         return response()->json([
             'anggota' => [
                 'id' => $user->id,
@@ -47,6 +53,14 @@ class BerandaController extends Controller
                 'shu' => 0,
             ],
             'transaksi' => $transaksi,
+            'surat_terbaru' => $suratTerbaru ? [
+                'id' => $suratTerbaru->id,
+                'version' => $suratTerbaru->version,
+                'judul' => $suratTerbaru->judul,
+                'original_name' => $suratTerbaru->original_name,
+                'file_size' => $suratTerbaru->file_size,
+                'file_url' => url(Storage::url($suratTerbaru->file_path)),
+            ] : null,
         ]);
     }
 

@@ -1,5 +1,5 @@
 import { Head, router, usePage } from '@inertiajs/react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { VisibilityState } from '@tanstack/react-table';
 
 import AppLayout from '@/layouts/app-layout';
@@ -78,6 +78,25 @@ export default function Index({
         exportRoute: 'angsuran.export',
         allColumns: ['angsuran_ke', 'status'],
     });
+    const searchTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const handleSearchChange = (value: string) => {
+        setLocalFilters((prev) => ({
+            ...prev,
+            search: value,
+        }));
+
+        if (searchTimeout.current) {
+            clearTimeout(searchTimeout.current);
+        }
+
+        if (value.trim().length < 3 && value.trim().length !== 0) {
+            return;
+        }
+
+        searchTimeout.current = setTimeout(() => {
+            handleFilterChange({ ...localFilters, search: value }, setLocalFilters, 'search', value);
+        }, 500);
+    };
 
     const handleResetFilters = () => {
         setIsRefreshing(true);
@@ -153,11 +172,12 @@ export default function Index({
                     <div className="h-px w-full border-t" />
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                         <div>
-                            <Label>Search</Label>
+                            <Label>Nama Anggota / Refcode</Label>
                             <Input
+                                placeholder="Masukkan (min. 3 huruf)..."
                                 value={localFilters.search}
-                                onChange={(e) => handleFilterChange(localFilters, setLocalFilters, 'search', e.target.value)}
-                                placeholder="Cari nama/refcode anggota..."
+                                onChange={(e) => handleSearchChange(e.target.value)}
+                                className="h-7 p-4 placeholder:text-xs"
                             />
                         </div>
                         <div>
@@ -197,7 +217,7 @@ export default function Index({
                                 </SelectContent>
                             </Select>
                         </div>
-                        
+
                         <div>
                             <Label>Status Pengajuan</Label>
                             <Select

@@ -25,7 +25,7 @@ class PinjamanController extends Controller
         $perPage = $request->input('perPage', 10);
 
         $query = Pinjaman::with('user:id,name,office_id')
-        ->where('status_approval', 'disetujui')
+            ->where('status_approval', 'disetujui')
             ->when($request->search, function ($q) use ($request) {
                 $q->where(function ($sub) use ($request) {
                     $sub->whereHas('user', function ($u) use ($request) {
@@ -76,6 +76,13 @@ class PinjamanController extends Controller
             $pengaturan?->bunga_pinjaman ?? 0
         );
 
+        $userAwal = User::query()
+            ->select('id', 'name')
+            ->whereNotIn('id', [1, 98])
+            ->where('status', 'active')
+            ->orderBy('name')
+            ->get();
+
         return Inertia::render('pinjaman/index', [
             'pinjaman' => PinjamanResource::collection($data)->response()->getData(true),
             'filters' => [
@@ -88,7 +95,7 @@ class PinjamanController extends Controller
                 'perPage' => $perPage,
             ],
             'offices' => Office::select('id', 'name')->orderBy('name')->get(),
-            'users' => User::select('id', 'name')->get(),
+            'users' => $userAwal,
             'jumlah_pinjaman' => (float) $jumlah_pinjaman,
             'total_pinjaman' => (float) $total_pinjaman,
             'sisa_pinjaman' => (float) $sisa_pinjaman,

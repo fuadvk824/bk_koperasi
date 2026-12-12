@@ -1,7 +1,7 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { useRoute } from '@/lib/route';
 import type { VisibilityState } from '@tanstack/react-table';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { DataTable } from '@/components/table/datatable';
 import { Button } from '@/components/ui/button';
@@ -60,6 +60,7 @@ interface Props {
     simpananWajib: number;
     simpananSukarela: number;
     simpananModal: number;
+    simpananPenarikan: number;
     totalSimpanan: number;
 
     simpananWajibSetting: number;
@@ -79,6 +80,7 @@ export default function Index({
     simpananSukarela,
     totalSimpanan,
     simpananModal,
+    simpananPenarikan,
     simpananWajibSetting,
     anggotaBelumBayar,
     totalAnggotaBelumBayar,
@@ -95,6 +97,7 @@ export default function Index({
     const [selected, setSelected] = useState<Simpanan | null>(null);
 
     const [isRefreshing, setIsRefreshing] = useState(false);
+    const searchTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const [localFilters, setLocalFilters] = useState({
         search: filters.search ?? '',
@@ -133,6 +136,25 @@ export default function Index({
                 onFinish: () => setIsRefreshing(false),
             },
         );
+    };
+
+    const handleSearchChange = (value: string) => {
+        setLocalFilters((prev) => ({
+            ...prev,
+            search: value,
+        }));
+
+        if (searchTimeout.current) {
+            clearTimeout(searchTimeout.current);
+        }
+
+        if (value.trim().length < 3 && value.trim().length !== 0) {
+            return;
+        }
+
+        searchTimeout.current = setTimeout(() => {
+            handleFilterChange({ ...localFilters, search: value }, setLocalFilters, 'search', value);
+        }, 500);
     };
 
     const handleStatusUserChange = (value: string) => {
@@ -219,16 +241,27 @@ export default function Index({
                                 className="border-bk-dev font-bold text-bk-dev"
                             />
                         </div>
+                        <div>
+                            <Label className="font-bold text-bk-dev">Total Penarikan Simpanan</Label>
+                            <Input
+                                value={formatRupiah(simpananPenarikan)}
+                                disabled
+                                className="border-bk-dev font-bold text-bk-dev"
+                            />
+                        </div>
                     </div>
 
                     <div className="h-px w-full border-t" />
+                    
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                         <div>
-                            <Label>Search</Label>
+                            <Label>Nama Anggota / Refcode</Label>
+                           
                             <Input
+                                placeholder="Masukkan (min. 3 huruf)..."
                                 value={localFilters.search}
-                                onChange={(e) => handleFilterChange(localFilters, setLocalFilters, 'search', e.target.value)}
-                                placeholder="Cari nama/refcode anggota..."
+                                onChange={(e) => handleSearchChange(e.target.value)}
+                                className="h-7 p-4 placeholder:text-xs"
                             />
                         </div>
                         <div>
@@ -269,7 +302,7 @@ export default function Index({
                                 </SelectContent>
                             </Select>
                         </div>
-                    
+
                         <div>
                             <Label>Status Anggota</Label>
                             <Select value={localFilters.statusUser ?? 'active'} onValueChange={handleStatusUserChange}>
@@ -353,7 +386,6 @@ export default function Index({
                     </div>
                 </div>
 
-                {/* Daftar Anggota Belum Membayar Simpanan Wajib */}
                 <div className="overflow-hidden rounded-xl border bg-white shadow-sm">
                     <button
                         type="button"
