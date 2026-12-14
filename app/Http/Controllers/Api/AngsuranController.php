@@ -76,9 +76,6 @@ class AngsuranController extends Controller
             ->where('pinjaman.user_id', $request->user()->id)
             ->select([
                 'angsuran.*',
-                // 'angsuran.status',
-                // 'angsuran.status_approval',
-                // 'angsuran.catatan_approval',
                 'pinjaman.total_pinjaman',
                 'pinjaman.sisa_pinjaman',
                 'pinjaman.status as status_pinjaman',
@@ -119,7 +116,6 @@ class AngsuranController extends Controller
         $user = $request->user();
         $userId = $user->id;
 
-        // Validasi bukti transfer
         $validated = $request->validate([
             'bukti_transfer' => [
                 'required',
@@ -143,7 +139,6 @@ class AngsuranController extends Controller
                 $validated,
                 &$path
             ) {
-                // Cari angsuran milik user dan kunci selama transaksi
                 $angsuran = DB::table('angsuran')
                     ->where('id', $angsuranId)
                     ->where('user_id', $userId)
@@ -172,7 +167,6 @@ class AngsuranController extends Controller
                     );
                 }
 
-                // Periksa pinjaman terkait
                 $pinjaman = DB::table('pinjaman')
                     ->where('id', $angsuran->pinjaman_id)
                     ->where('user_id', $userId)
@@ -193,7 +187,6 @@ class AngsuranController extends Controller
                     );
                 }
 
-                // Upload bukti transfer
                 $path = $this->imageService->upload(
                     $validated['bukti_transfer'],
                     'bukti_angsuran_',
@@ -201,7 +194,6 @@ class AngsuranController extends Controller
                     'angsuran/bukti-transfer'
                 );
 
-                // Simpan path bukti transfer dan status pengajuan
                 DB::table('angsuran')
                     ->where('id', $angsuranId)
                     ->update([
@@ -215,7 +207,6 @@ class AngsuranController extends Controller
                     ->first();
             });
         } catch (\Throwable $e) {
-            // Hapus file jika transaksi database gagal
             if ($path) {
                 Storage::disk('public')->delete($path);
             }

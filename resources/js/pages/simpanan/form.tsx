@@ -44,7 +44,6 @@ export default function Form({ close, initialData, users, simpananWajibSetting }
         jenis: initialData?.jenis ?? 'wajib',
         jumlah: initialData?.jumlah ?? simpananWajibSetting,
         tanggal: initialData?.tanggal ?? '',
-        // custom_jumlah: initialData ? true : false,
         bukti_transfer: null as File | null,
         hapus_bukti_transfer: false,
     };

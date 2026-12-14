@@ -22,7 +22,6 @@ export default function KeluarButton({
     sisaSimpanan,
     status,
 }: Props) {
-    // kode lainnya tetap seperti sebelumnya
     const [open, setOpen] = useState(false);
     const [loading, setLoading] = useState(false);
     const [inactiveAt, setInactiveAt] = useState('');

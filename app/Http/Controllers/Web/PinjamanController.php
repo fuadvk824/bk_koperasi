@@ -116,7 +116,6 @@ class PinjamanController extends Controller
         $validated = $request->validate([
             'user_id' => 'required|exists:users,id',
             'jumlah_pinjaman' => 'required|numeric|min:1',
-            // 'bunga_persen' => 'required|numeric|min:0',
             'lama_angsuran' => 'required|integer|min:1',
             'tanggal_pinjaman' => 'required|date',
         ]);

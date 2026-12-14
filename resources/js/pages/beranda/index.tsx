@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Head, Link, usePage } from '@inertiajs/react';
 import {
     Wallet,
@@ -18,12 +18,16 @@ import {
     ChevronDown,
     Info,
     UserPlus,
+    Bell,
+    X,
+    RefreshCcw,
 } from 'lucide-react';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, PieChart, Pie, Cell } from 'recharts';
 import AppLayout from '@/layouts/app-layout';
 import { useRoute } from '@/lib/route';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 interface DashboardProps {
     periode: {
@@ -101,6 +105,9 @@ interface DashboardProps {
     grafik_kas: GrafikKas[];
 
     transaksi_terbaru: TransaksiKas[];
+
+    peringatan_simpanan: PeringatanSimpanan[];
+    peringatan_angsuran: PeringatanBulanan[];
 }
 
 interface GrafikKas {
@@ -119,6 +126,20 @@ interface TransaksiKas {
     status: 'pending' | 'berhasil' | 'dibatalkan';
     user: string | null;
     admin: string | null;
+}
+
+interface PeringatanBulanan {
+    bulan: number;
+    tahun: number;
+    nama_bulan: string;
+    target: number;
+    realisasi: number;
+    kekurangan: number;
+}
+
+interface PeringatanSimpanan extends PeringatanBulanan {
+    jumlah_anggota: number;
+    simpanan_wajib_per_bulan: number;
 }
 
 const formatRupiah = (value: number): string => {
@@ -276,6 +297,202 @@ const ChartTooltip: React.FC<ChartTooltipProps> = ({ active, payload, label }) =
     );
 };
 
+interface NotificationProps {
+    peringatan_simpanan: PeringatanSimpanan[];
+    peringatan_angsuran: PeringatanBulanan[];
+}
+
+const Notification: React.FC<NotificationProps> = ({ peringatan_simpanan, peringatan_angsuran }) => {
+    const [isOpen, setIsOpen] = React.useState(false);
+    const totalPeringatan = peringatan_simpanan.length + peringatan_angsuran.length;
+
+    return (
+        <div className="relative">
+            <button
+                type="button"
+                onClick={() => setIsOpen(!isOpen)}
+                className="relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-600 shadow-sm transition hover:bg-gray-50"
+                aria-label="Notifikasi"
+            >
+                <Bell className="h-5 w-5" />
+
+                {totalPeringatan > 0 && (
+                    <span className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">
+                        {totalPeringatan > 99 ? '99+' : totalPeringatan}
+                    </span>
+                )}
+            </button>
+
+            {isOpen && (
+                <>
+                    <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} />
+
+                    <div className="absolute top-12 right-0 z-50 w-[calc(100vw-2rem)] max-w-md overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xl">
+                        <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
+                            <div>
+                                <h3 className="font-semibold text-gray-900">Notifikasi Dashboard</h3>
+                                <p className="mt-1 text-xs text-gray-500">
+                                    Data simpanan dan angsuran terlewat yang belum memenuhi tagret
+                                </p>
+                            </div>
+
+                            <button
+                                type="button"
+                                onClick={() => setIsOpen(false)}
+                                className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+                            >
+                                <X className="h-4 w-4" />
+                            </button>
+                        </div>
+
+                        <div className="max-h-[65vh] overflow-y-auto">
+                            {totalPeringatan === 0 ? (
+                                <div className="px-5 py-10 text-center">
+                                    <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-500" />
+
+                                    <p className="mt-3 font-semibold text-gray-800">Semua target terpenuhi</p>
+
+                                    <p className="mt-1 text-sm text-gray-500">
+                                        Tidak ditemukan kekurangan simpanan maupun angsuran.
+                                    </p>
+                                </div>
+                            ) : (
+                                <div className="space-y-5 p-4">
+                                    <section>
+                                        <div className="mb-3 flex items-center justify-between">
+                                            <div className="flex items-center gap-2">
+                                                <PiggyBank className="h-4 w-4 text-amber-600" />
+
+                                                <h4 className="text-sm font-semibold text-gray-800">Simpanan Wajib</h4>
+                                            </div>
+
+                                            <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-700">
+                                                {peringatan_simpanan.length} bulan
+                                            </span>
+                                        </div>
+
+                                        {peringatan_simpanan.length === 0 ? (
+                                            <p className="rounded-lg bg-gray-50 p-3 text-xs text-gray-500">
+                                                Tidak ada kekurangan simpanan wajib.
+                                            </p>
+                                        ) : (
+                                            <div className="space-y-2">
+                                                {peringatan_simpanan.map((item, index) => (
+                                                    <div
+                                                        key={`${item.tahun}-${item.bulan}-${index}`}
+                                                        className="rounded-xl border border-amber-200 bg-amber-50/50 p-3"
+                                                    >
+                                                        <div className="flex items-center justify-between gap-2">
+                                                            <div className="flex items-center gap-2">
+                                                                <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
+
+                                                                <span className="text-sm font-semibold text-gray-800">
+                                                                    {item.nama_bulan} {item.tahun}
+                                                                </span>
+                                                            </div>
+
+                                                            <span className="text-xs font-semibold text-red-600">
+                                                                -{formatRupiah(item.kekurangan)}
+                                                            </span>
+                                                        </div>
+
+                                                        <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
+                                                            <div>
+                                                                <p className="text-gray-500">Target</p>
+                                                                <p className="mt-1 font-semibold text-gray-800">
+                                                                    {formatRupiah(item.target)}
+                                                                </p>
+                                                            </div>
+
+                                                            <div>
+                                                                <p className="text-gray-500">Realisasi</p>
+                                                                <p className="mt-1 font-semibold text-gray-800">
+                                                                    {formatRupiah(item.realisasi)}
+                                                                </p>
+                                                            </div>
+                                                        </div>
+
+                                                        <p className="mt-2 border-t border-amber-200 pt-2 text-[11px] text-gray-500">
+                                                            {formatNumber(item.jumlah_anggota)} anggota aktif
+                                                        </p>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </section>
+
+                                    <section>
+                                        <div className="mb-3 flex items-center justify-between">
+                                            <div className="flex items-center gap-2">
+                                                <Banknote className="h-4 w-4 text-red-600" />
+
+                                                <h4 className="text-sm font-semibold text-gray-800">Angsuran</h4>
+                                            </div>
+
+                                            <span className="rounded-full bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-700">
+                                                {peringatan_angsuran.length} bulan
+                                            </span>
+                                        </div>
+
+                                        {peringatan_angsuran.length === 0 ? (
+                                            <p className="rounded-lg bg-gray-50 p-3 text-xs text-gray-500">
+                                                Tidak ada kekurangan pembayaran angsuran.
+                                            </p>
+                                        ) : (
+                                            <div className="space-y-2">
+                                                {peringatan_angsuran.map((item, index) => (
+                                                    <div
+                                                        key={`${item.tahun}-${item.bulan}-${index}`}
+                                                        className="rounded-xl border border-red-200 bg-red-50/50 p-3"
+                                                    >
+                                                        <div className="flex items-center justify-between gap-2">
+                                                            <div className="flex items-center gap-2">
+                                                                <AlertTriangle className="h-4 w-4 shrink-0 text-red-600" />
+
+                                                                <span className="text-sm font-semibold text-gray-800">
+                                                                    {item.nama_bulan} {item.tahun}
+                                                                </span>
+                                                            </div>
+
+                                                            <span className="text-xs font-semibold text-red-600">
+                                                                -{formatRupiah(item.kekurangan)}
+                                                            </span>
+                                                        </div>
+
+                                                        <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
+                                                            <div>
+                                                                <p className="text-gray-500">Target</p>
+                                                                <p className="mt-1 font-semibold text-gray-800">
+                                                                    {formatRupiah(item.target)}
+                                                                </p>
+                                                            </div>
+
+                                                            <div>
+                                                                <p className="text-gray-500">Realisasi</p>
+                                                                <p className="mt-1 font-semibold text-gray-800">
+                                                                    {formatRupiah(item.realisasi)}
+                                                                </p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </section>
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="border-t border-gray-100 bg-gray-50 px-5 py-3">
+                            <p className="text-center text-[11px] text-gray-500">Data diperiksa mulai Januari 2024</p>
+                        </div>
+                    </div>
+                </>
+            )}
+        </div>
+    );
+};
+
 const Index: React.FC<DashboardProps> = ({
     periode,
     pilihan_tahun,
@@ -313,10 +530,14 @@ const Index: React.FC<DashboardProps> = ({
     grafik_kas,
 
     transaksi_terbaru,
+
+    peringatan_simpanan,
+    peringatan_angsuran,
 }) => {
     const route = useRoute();
 
-    const [isInfoModalOpen, setIsInfoModalOpen] = React.useState(true);
+    const [isInfoModalOpen, setIsInfoModalOpen] = useState(true);
+    const [isResetting, setIsResetting] = useState(false);
 
     const dataSimpanan = [
         {
@@ -347,7 +568,6 @@ const Index: React.FC<DashboardProps> = ({
                     aria-labelledby="dashboard-info-title"
                 >
                     <div className="relative w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl">
-                        {/* Header */}
                         <div className="border-b border-green-100 px-6 py-5">
                             <div className="flex items-center gap-3">
                                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-green-100 text-bk-dev">
@@ -363,7 +583,6 @@ const Index: React.FC<DashboardProps> = ({
                             </div>
                         </div>
 
-                        {/* Isi Informasi */}
                         <div className="px-6 py-6">
                             <p className="text-sm leading-6 text-gray-600">
                                 Untuk memastikan informasi yang ditampilkan pada dashboard sesuai dengan kondisi terkini,
@@ -372,13 +591,15 @@ const Index: React.FC<DashboardProps> = ({
                             </p>
 
                             <div className="mt-4 space-y-3">
-                                {['Data Simpanan', 'Data Pinjaman', 'Data Angsuran', 'Status Anggota'].map((item) => (
-                                    <div key={item} className="flex items-center gap-3 rounded-lg bg-green-50 px-4 py-3">
-                                        <AlertTriangle className="h-5 w-5 shrink-0 text-bk-dev" />
+                                {['Data Mutasi', 'Data Simpanan', 'Data Pinjaman', 'Data Angsuran', 'Status Anggota'].map(
+                                    (item) => (
+                                        <div key={item} className="flex items-center gap-3 rounded-lg bg-green-50 px-4 py-3">
+                                            <AlertTriangle className="h-5 w-5 shrink-0 text-bk-dev" />
 
-                                        <span className="text-sm font-medium text-gray-700">{item}</span>
-                                    </div>
-                                ))}
+                                            <span className="text-sm font-medium text-gray-700">{item}</span>
+                                        </div>
+                                    ),
+                                )}
                             </div>
 
                             <p className="mt-5 text-sm leading-6 text-gray-600">
@@ -387,7 +608,6 @@ const Index: React.FC<DashboardProps> = ({
                             </p>
                         </div>
 
-                        {/* Footer */}
                         <div className="flex justify-end border-t border-gray-100 bg-gray-50 px-6 py-4">
                             <Button type="button" className="cursor-pointer" onClick={() => setIsInfoModalOpen(false)}>
                                 Tutup dan Lanjutkan
@@ -408,61 +628,71 @@ const Index: React.FC<DashboardProps> = ({
                             </p>
                         </div>
 
-                        <form
-                            method="GET"
-                            action={route('dashboard')}
-                            className="flex w-full flex-col gap-2 rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:w-auto sm:flex-row sm:items-center"
-                        >
-                            <Select name="bulan" defaultValue={String(periode.bulan)}>
-                                <SelectTrigger className="w-full sm:w-36">
-                                    <SelectValue placeholder="Pilih bulan" />
-                                </SelectTrigger>
+                        <div className="flex w-full items-center gap-5 rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:w-auto">
+                            <form
+                                method="GET"
+                                action={route('dashboard')}
+                                className="flex w-full flex-row items-center gap-2"
+                            >
+                                <Select name="bulan" defaultValue={String(periode.bulan)}>
+                                    <SelectTrigger className="w-full sm:w-36">
+                                        <SelectValue placeholder="Pilih bulan" />
+                                    </SelectTrigger>
 
-                                <SelectContent>
-                                    {[
-                                        'Januari',
-                                        'Februari',
-                                        'Maret',
-                                        'April',
-                                        'Mei',
-                                        'Juni',
-                                        'Juli',
-                                        'Agustus',
-                                        'September',
-                                        'Oktober',
-                                        'November',
-                                        'Desember',
-                                    ].map((nama, index) => (
-                                        <SelectItem key={nama} value={String(index + 1)}>
-                                            {nama}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
+                                    <SelectContent>
+                                        {[
+                                            'Januari',
+                                            'Februari',
+                                            'Maret',
+                                            'April',
+                                            'Mei',
+                                            'Juni',
+                                            'Juli',
+                                            'Agustus',
+                                            'September',
+                                            'Oktober',
+                                            'November',
+                                            'Desember',
+                                        ].map((nama, index) => (
+                                            <SelectItem key={nama} value={String(index + 1)}>
+                                                {nama}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
 
-                            <Select name="tahun" defaultValue={String(periode.tahun)}>
-                                <SelectTrigger className="w-full sm:w-28">
-                                    <SelectValue placeholder="Pilih tahun" />
-                                </SelectTrigger>
+                                <Select name="tahun" defaultValue={String(periode.tahun)}>
+                                    <SelectTrigger className="w-full sm:w-28">
+                                        <SelectValue placeholder="Pilih tahun" />
+                                    </SelectTrigger>
 
-                                <SelectContent>
-                                    {pilihan_tahun.map((tahun) => (
-                                        <SelectItem key={tahun} value={String(tahun)}>
-                                            {tahun}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
+                                    <SelectContent>
+                                        {pilihan_tahun.map((tahun) => (
+                                            <SelectItem key={tahun} value={String(tahun)}>
+                                                {tahun}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
 
-                            <Button type="submit" className="gap-2 cursor-pointer">
-                                <Clock3 className="h-4 w-4" />
-                                Terapkan
-                            </Button>
+                                <Button type="submit" className="cursor-pointer gap-2 px-3">
+                                    <Clock3 className="h-4 w-4 shrink-0" />
+                                    <span className="hidden sm:inline">Terapkan</span>
+                                </Button>
 
-                            <Button type="button" variant="outline" className='cursor-pointer' asChild>
-                                <a href={route('dashboard')}>Reset</a>
-                            </Button>
-                        </form>
+                                <Button type="button" variant="outline" className="cursor-pointer gap-2 px-3" asChild>
+                                    <a href={route('dashboard')} onClick={() => setIsResetting(true)}>
+                                        <RefreshCcw className={`h-4 w-4 shrink-0 ${isResetting ? 'animate-spin' : ''}`} />
+                                        <span className="hidden sm:inline">Reset</span>
+                                    </a>
+                                </Button>
+                            </form>
+
+                            <Notification
+                                peringatan_simpanan={peringatan_simpanan}
+                                peringatan_angsuran={peringatan_angsuran}
+                            />
+                        </div>
                     </div>
 
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -471,8 +701,6 @@ const Index: React.FC<DashboardProps> = ({
                             value={formatRupiah(total_kas)}
                             description="Saldo total sejak koperasi berdiri"
                             icon={<Wallet className="h-5 w-5" />}
-                            // trend={kas_bulan_ini.bersih >= 0 ? 'up' : 'down'}
-                            // trendText={`Net bulan ini ${formatRupiah(kas_bulan_ini.bersih)}`}
                         />
 
                         <StatCard
@@ -526,21 +754,76 @@ const Index: React.FC<DashboardProps> = ({
                     </div>
 
                     <div className="grid gap-4 sm:grid-cols-3">
-                        <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-                            <p className="text-sm text-gray-500">Total Semua Simpanan</p>
+                        <div className="relative rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+                            <div className="absolute top-4 right-4">
+                                <Popover>
+                                    <PopoverTrigger asChild>
+                                        <button
+                                            type="button"
+                                            className="cursor-pointer rounded-full p-1 text-gray-400 transition hover:bg-blue-50 hover:text-green-600"
+                                        >
+                                            <Info size={18} />
+                                        </button>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-64" side="top" align="end">
+                                        <p className="font-semibold text-gray-900">Total Semua Simpanan</p>
+                                        <p className="mt-1 text-justify text-xs text-gray-500">
+                                            Akumulasi seluruh transaksi simpanan yang tercatat, baik simpanan lama maupun
+                                            simpanan terbaru.
+                                        </p>
+                                    </PopoverContent>
+                                </Popover>
+                            </div>
 
+                            <p className="text-sm text-gray-500">Total Semua Simpanan</p>
                             <p className="mt-2 text-xl font-bold text-gray-900">{formatRupiah(total_simpanan)}</p>
                         </div>
 
-                        <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-                            <p className="text-sm text-gray-500">Total Semua Kas Masuk</p>
+                        <div className="relative rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+                            <div className="absolute top-4 right-4">
+                                <Popover>
+                                    <PopoverTrigger asChild>
+                                        <button
+                                            type="button"
+                                            className="cursor-pointer rounded-full p-1 text-gray-400 transition hover:bg-green-50 hover:text-green-600"
+                                        >
+                                            <Info size={18} />
+                                        </button>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-64" side="top" align="end">
+                                        <p className="font-semibold text-gray-900">Total Semua Kas Masuk</p>
+                                        <p className="mt-1 text-justify text-xs text-gray-500">
+                                            Akumulasi seluruh pemasukan kas yang tercatat dari berbagai sumber pemasukan.
+                                        </p>
+                                    </PopoverContent>
+                                </Popover>
+                            </div>
 
+                            <p className="text-sm text-gray-500">Total Semua Kas Masuk</p>
                             <p className="mt-2 text-xl font-bold text-gray-900">{formatRupiah(total_kas_masuk)}</p>
                         </div>
 
-                        <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-                            <p className="text-sm text-gray-500">Total Semua Kas Keluar</p>
+                        <div className="relative rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+                            <div className="absolute top-4 right-4">
+                                <Popover>
+                                    <PopoverTrigger asChild>
+                                        <button
+                                            type="button"
+                                            className="cursor-pointer rounded-full p-1 text-gray-400 transition hover:bg-red-50 hover:text-green-600"
+                                        >
+                                            <Info size={18} />
+                                        </button>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-64" side="top" align="end">
+                                        <p className="font-semibold text-gray-900">Total Semua Kas Keluar</p>
+                                        <p className="mt-1 text-justify text-xs text-gray-500">
+                                            Akumulasi seluruh pengeluaran kas yang tercatat, termasuk semua transaksi keluar.
+                                        </p>
+                                    </PopoverContent>
+                                </Popover>
+                            </div>
 
+                            <p className="text-sm text-gray-500">Total Semua Kas Keluar</p>
                             <p className="mt-2 text-xl font-bold text-gray-900">{formatRupiah(total_kas_keluar)}</p>
                         </div>
                     </div>
@@ -583,11 +866,6 @@ const Index: React.FC<DashboardProps> = ({
                                     <p className="mt-1 font-semibold text-gray-900">{formatRupiah(target_simpanan_wajib)}</p>
                                 </div>
                             </div>
-
-                            {/* <div className="mt-5 flex items-center gap-2 rounded-xl bg-gray-50 p-3 text-sm text-gray-600">
-                                <AlertTriangle className="h-4 w-4" />
-                                Kekurangan <strong>{formatRupiah(kekurangan_simpanan_wajib)}</strong>
-                            </div> */}
 
                             <div className="mt-5 flex flex-col gap-3 rounded-xl bg-gray-50 p-3 text-sm text-gray-600 sm:flex-row sm:items-center sm:justify-between">
                                 <div className="flex items-center gap-2">
@@ -736,7 +1014,6 @@ const Index: React.FC<DashboardProps> = ({
                         </div>
                     </div>
 
-                    {/* <div className="grid gap-6 lg:grid-cols-3"> */}
                     <div className="grid items-stretch gap-6 lg:grid-cols-3">
                         <div className="flex h-full flex-col rounded-2xl border border-gray-200 bg-white p-5 shadow-sm lg:col-span-2">
                             <div className="mb-6">

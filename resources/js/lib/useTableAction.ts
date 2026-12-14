@@ -20,7 +20,7 @@ export function useTableActions({ filters, indexRoute, exportRoute, allColumns }
         const updated = {
             ...localFilters,
             [key]: value === 'all' ? undefined : value,
-            page: 1, // reset pagination
+            page: 1, 
         };
 
         setLocalFilters(updated);
@@ -46,14 +46,12 @@ export function useTableActions({ filters, indexRoute, exportRoute, allColumns }
 
         const params = new URLSearchParams();
 
-        // append filters
         Object.entries(filters).forEach(([key, value]) => {
             if (value !== undefined && value !== null) {
                 params.append(key, String(value));
             }
         });
 
-        // append columns
         visibleColumns.forEach((col) => {
             params.append('columns[]', col);
         });

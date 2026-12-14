@@ -10,6 +10,7 @@ import {
     ShieldCheck,
     FolderCode,
     FileText,
+    ClipboardList,
 } from 'lucide-react';
 
 import AppLogo from '@/components/app-logo';
@@ -61,7 +62,7 @@ export function AppSidebar() {
             title: 'Ketentuan Koperasi',
             href: '/letter',
             icon: FileText,
-             roles: ['super-admin', 'admin', 'trial-user'],
+            roles: ['super-admin', 'admin', 'trial-user'],
         },
         {
             title: 'Data Anggota',
@@ -110,6 +111,18 @@ export function AppSidebar() {
             href: '/transaksikas',
             icon: Landmark,
             roles: ['super-admin', 'admin', 'trial-user'],
+        },
+
+        {
+            title: 'Laporan',
+            icon: ClipboardList,
+            roles: ['super-admin', 'admin', 'trial-user'],
+            children: [
+                {
+                    title: 'Rekap Transaksi Kas',
+                    href: '/laporan/transaksi-kas-report',
+                },
+            ],
         },
 
         {

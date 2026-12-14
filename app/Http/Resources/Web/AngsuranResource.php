@@ -24,7 +24,7 @@ class AngsuranResource extends JsonResource
             'real_bayar' => $this->real_bayar,
 
             'tahun' => $this->tahun,
-            'bulan' => $this->nama_bulan, //dari assessor getNamaBulanAttribute di model Angsuran
+            'bulan' => $this->nama_bulan, 
             'periode' => $this->nama_bulan . ' ' . $this->tahun,
             'tanggal_bayar' => optional($this->tanggal_bayar)->format('Y-m-d') ?? '-',
 

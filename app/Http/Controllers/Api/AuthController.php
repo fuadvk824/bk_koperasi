@@ -32,7 +32,6 @@ class AuthController extends Controller
             ], 403);
         }
 
-        // Cek status keanggotaan
         if ($user->status !== 'active') {
             Auth::logout();
 
@@ -42,7 +41,6 @@ class AuthController extends Controller
             ], 403);
         }
 
-        // Buat token hanya untuk anggota aktif
         $token = $user->createToken('mobile_app')->plainTextToken;
 
         return response()->json([

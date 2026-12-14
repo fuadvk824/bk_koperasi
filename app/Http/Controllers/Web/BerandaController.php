@@ -82,7 +82,6 @@ class BerandaController extends Controller
         $totalSimpananModal = (float) $rekapSimpanan->modal;
         $totalPenarikan = (float) $rekapSimpanan->penarikan;
 
-        // Diasumsikan nilai penarikan pada tabel simpanan sudah negatif.
         $totalSimpanan = $totalSimpananWajib
             + $totalSimpananSukarela
             + $totalSimpananModal
@@ -197,7 +196,6 @@ class BerandaController extends Controller
          | ANGSURAN
          |_________________________________________________*/
         $jadwalAngsuranBulanIni = Angsuran::query()
-            // ->where('status_approval', 'disetujui')
             ->where('bulan', $bulan)
             ->where('tahun', $tahun)
             ->get();
@@ -208,19 +206,15 @@ class BerandaController extends Controller
         $angsuranBelumBayarBulanIni = $jadwalAngsuranBulanIni
             ->where('status', 'belum_bayar');
 
-        // Total nominal angsuran yang sudah dibayar
         $jumlahAngsuranTerbayarBulanIni = (float) $angsuranTerbayarBulanIni
             ->sum(fn($item) => (float) ($item->jumlah_bayar));
 
-        // Total nominal angsuran yang belum dibayar
         $jumlahAngsuranBelumBayarBulanIni = (float) $angsuranBelumBayarBulanIni
             ->sum('jumlah_bayar');
 
-        // Total nominal jadwal angsuran bulan ini
         $jumlahJadwalAngsuranBulanIni = (float) $jadwalAngsuranBulanIni
             ->sum('jumlah_bayar');
 
-        // Jumlah jadwal yang sudah dan belum dibayar
         $targetAngsuran = $jadwalAngsuranBulanIni->count();
         $jumlahSudahBayar = $angsuranTerbayarBulanIni->count();
         $jumlahBelumBayar = $angsuranBelumBayarBulanIni->count();
@@ -235,7 +229,6 @@ class BerandaController extends Controller
         );
 
         $angsuranTunggakan = Angsuran::query()
-            // ->where('status_approval', 'disetujui')
             ->where(function ($query) {
                 $query->whereNull('tanggal_bayar')
                     ->orWhere('status', 'belum_bayar');
@@ -262,7 +255,6 @@ class BerandaController extends Controller
          |_________________________________________________*/
         $queryKasPeriode = TransaksiKas::query()
             ->where('status', 'berhasil');
-        // ->whereDate('tanggal', '<=', $tanggalAkhir);
 
         $totalKasMasuk = (float) (clone $queryKasPeriode)
             ->where('jenis', 'masuk')
@@ -292,8 +284,6 @@ class BerandaController extends Controller
 
         $saldoKasBulanIni = $kasMasukBulanIni - $kasKeluarBulanIni;
 
-
-        //pengganti
         $kasPerKategori = TransaksiKas::query()
             ->where('status', 'berhasil')
             ->whereBetween('tanggal', [
@@ -375,7 +365,6 @@ class BerandaController extends Controller
                 return [
                     'id' => $transaksi->id,
                     'tanggal' => Carbon::parse($transaksi->tanggal)->toDateTimeString(),
-                    // 'tanggal' => Carbon::parse($transaksi->tanggal)->format('d-m-Y'),
                     'jenis' => $transaksi->jenis,
                     'kategori' => $transaksi->kategori,
                     'jumlah' => (float) $transaksi->jumlah,
@@ -385,6 +374,8 @@ class BerandaController extends Controller
                     'admin' => $transaksi->nama_admin,
                 ];
             });
+
+        $deteksiBulanan = $this->deteksiKekuranganBulanan();
 
         return Inertia::render('beranda/index', [
             'periode' => [
@@ -468,6 +459,156 @@ class BerandaController extends Controller
 
             'grafik_kas' => $grafikKas,
             'transaksi_terbaru' => $transaksiKasTerbaru,
+
+            'peringatan_simpanan' => $deteksiBulanan['peringatan_simpanan'],
+            'peringatan_angsuran' => $deteksiBulanan['peringatan_angsuran'],
         ]);
+    }
+
+    private function deteksiKekuranganBulanan()
+    {
+        $tanggalMulai = Carbon::create(2024, 1, 1)->startOfMonth();
+        $tanggalAkhir = now()->endOfMonth();
+
+        $peringatanSimpanan = [];
+        $peringatanAngsuran = [];
+
+        $rekapSimpanan = Simpanan::query()
+            ->where('status_approval', 'disetujui')
+            ->where('jenis', 'wajib')
+            ->whereBetween('tanggal', [
+                $tanggalMulai->toDateString(),
+                $tanggalAkhir->toDateString(),
+            ])
+            ->selectRaw('
+            YEAR(tanggal) AS tahun,
+            MONTH(tanggal) AS bulan,
+            SUM(jumlah) AS total
+        ')
+            ->groupByRaw('YEAR(tanggal), MONTH(tanggal)')
+            ->get()
+            ->keyBy(fn($item) => $item->tahun . '-' . $item->bulan);
+
+        $rekapAngsuran = Angsuran::query()
+            ->where(function ($query) use ($tanggalMulai) {
+                $query->where('tahun', '>', $tanggalMulai->year)
+                    ->orWhere(function ($q) use ($tanggalMulai) {
+                        $q->where('tahun', $tanggalMulai->year)
+                            ->where('bulan', '>=', $tanggalMulai->month);
+                    });
+            })
+            ->where(function ($query) use ($tanggalAkhir) {
+                $query->where('tahun', '<', $tanggalAkhir->year)
+                    ->orWhere(function ($q) use ($tanggalAkhir) {
+                        $q->where('tahun', $tanggalAkhir->year)
+                            ->where('bulan', '<=', $tanggalAkhir->month);
+                    });
+            })
+            ->selectRaw('
+            tahun,
+            bulan,
+            SUM(jumlah_bayar) AS target,
+            SUM(
+                CASE
+                    WHEN status = "sudah_bayar" THEN jumlah_bayar
+                    ELSE 0
+                END
+            ) AS terbayar
+        ')
+            ->groupBy('tahun', 'bulan')
+            ->get()
+            ->keyBy(fn($item) => $item->tahun . '-' . $item->bulan);
+
+        $periode = $tanggalMulai->copy();
+
+        while ($periode->lte($tanggalAkhir)) {
+
+            $bulan = $periode->month;
+            $tahun = $periode->year;
+
+            $awalBulan = $periode->copy()->startOfMonth()->toDateString();
+            $akhirBulan = $periode->copy()->endOfMonth()->toDateString();
+
+            $key = $tahun . '-' . $bulan;
+
+            $jumlahAnggotaAktif = User::query()
+                ->whereNotIn('id', [1, 98])
+                ->whereNotNull('active_at')
+                ->whereDate('active_at', '<=', $akhirBulan)
+                ->where(function ($q) use ($akhirBulan) {
+                    $q->whereNull('inactive_at')
+                        ->orWhereDate('inactive_at', '>', $akhirBulan);
+                })
+                ->count();
+
+            $pengaturan = PengaturanKoperasi::query()
+                ->where(function ($query) use ($awalBulan) {
+                    $query->whereNull('berlaku_mulai')
+                        ->orWhereDate('berlaku_mulai', '<=', $awalBulan);
+                })
+                ->where(function ($query) use ($awalBulan) {
+                    $query->whereNull('berlaku_sampai')
+                        ->orWhereDate('berlaku_sampai', '>=', $awalBulan);
+                })
+                ->orderByRaw('berlaku_mulai IS NULL ASC')
+                ->orderByDesc('berlaku_mulai')
+                ->orderByDesc('id')
+                ->first();
+
+            $simpananWajibPerBulan = (float) (
+                $pengaturan?->simpanan_wajib ?? 0
+            );
+
+            $targetSimpanan = $jumlahAnggotaAktif * $simpananWajibPerBulan;
+
+            $realisasiSimpanan = (float) (
+                $rekapSimpanan->get($key)?->total ?? 0
+            );
+
+            $kekuranganSimpanan = max(
+                0,
+                $targetSimpanan - $realisasiSimpanan
+            );
+
+            if (round($realisasiSimpanan, 2) < round($targetSimpanan, 2)) {
+                $peringatanSimpanan[] = [
+                    'bulan' => $bulan,
+                    'tahun' => $tahun,
+                    'nama_bulan' => $periode->locale('id')->translatedFormat('F'),
+                    'jumlah_anggota' => $jumlahAnggotaAktif,
+                    'simpanan_wajib_per_bulan' => $simpananWajibPerBulan,
+                    'target' => round($targetSimpanan, 2),
+                    'realisasi' => round($realisasiSimpanan, 2),
+                    'kekurangan' => round($kekuranganSimpanan, 2),
+                ];
+            }
+
+            $dataAngsuran = $rekapAngsuran->get($key);
+            $targetAngsuran = (float) ($dataAngsuran?->target ?? 0);
+            $realisasiAngsuran = (float) ($dataAngsuran?->terbayar ?? 0);
+
+            $kekuranganAngsuran = max(
+                0,
+                $targetAngsuran - $realisasiAngsuran
+            );
+
+            if (round($realisasiAngsuran, 2) < round($targetAngsuran, 2)) {
+                $peringatanAngsuran[] = [
+                    'bulan' => $bulan,
+                    'tahun' => $tahun,
+                    'nama_bulan' => $periode->locale('id')->translatedFormat('F'),
+                    'target' => round($targetAngsuran, 2),
+                    'realisasi' => round($realisasiAngsuran, 2),
+                    'kekurangan' => round($kekuranganAngsuran, 2),
+                ];
+            }
+
+            $periode->addMonth();
+        }
+
+        return [
+            'peringatan_simpanan' => $peringatanSimpanan,
+            'peringatan_angsuran' => $peringatanAngsuran,
+        ];
     }
 }

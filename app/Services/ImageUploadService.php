@@ -33,7 +33,6 @@ class ImageUploadService
 
         Storage::disk('public')->makeDirectory($newFolderPath);
 
-        // Jika PDF, simpan file asli tanpa konversi.
         if ($file->getMimeType() === 'application/pdf') {
             $filename = strtolower($nameFile . $dateString . $random . '.pdf');
 
@@ -46,7 +45,6 @@ class ImageUploadService
             return $newFolderPath . '/' . $filename;
         }
 
-        // Jika gambar, pertahankan proses WebP seperti sebelumnya.
         $manager = new ImageManager(new Driver());
 
         $image = $manager->read($file);

@@ -128,6 +128,10 @@ export default function Index({ transaksiKas, filters, offices, saldoKas, kasMas
         setOpen(true);
     };
 
+    const handleExportAll = () => {
+        window.open(route('laporan.transaksi-kas.export'), '_blank');
+    };
+
     return (
         <AppLayout breadcrumbs={[{ title: 'Transaksi Kas', href: route('transaksikas.index') }]}>
             <Head title="Transaksi Kas" />
@@ -142,8 +146,9 @@ export default function Index({ transaksiKas, filters, offices, saldoKas, kasMas
                             <span className="hidden sm:inline">Refresh</span>
                         </Button>
 
-                        <Button disabled variant="outline" onClick={() => handleExport(columnVisibility)}>
-                            <FileSpreadsheet className="h-4 w-4" /> <span className="hidden sm:inline">Export</span>
+                        <Button variant="outline" onClick={handleExportAll} className="cursor-pointer">
+                            <FileSpreadsheet className="h-4 w-4" />
+                            <span className="hidden sm:inline">Export Excel</span>
                         </Button>
 
                         <Button onClick={openCreate} disabled={trial} className="cursor-pointer">

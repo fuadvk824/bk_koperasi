@@ -30,8 +30,6 @@ interface Props {
     };
     filters: {
         search?: string;
-        // start_date?: string;
-        // end_date?: string;
         bulan?: string | number;
         tahun?: string | number;
         status?: string;

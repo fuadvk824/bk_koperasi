@@ -121,7 +121,6 @@ class DevInactiveNodataController extends Controller
 
         $ids = array_values(array_diff($ids, [1, 98]));
 
-        // Jika semua ID yang dipilih adalah ID yang dikecualikan.
         if (empty($ids)) {
             return redirect()
                 ->route('inactive-nodata.index')

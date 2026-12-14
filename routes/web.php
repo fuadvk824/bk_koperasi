@@ -6,6 +6,7 @@ use App\Http\Controllers\Web\AngsuranController;
 use App\Http\Controllers\Web\BerandaController;
 use App\Http\Controllers\Web\DevAktiflamaDatabaruController;
 use App\Http\Controllers\Web\DevInactiveNodataController;
+use App\Http\Controllers\Web\ExportController;
 use App\Http\Controllers\Web\LetterController;
 use App\Http\Controllers\Web\PinjamanApprovalController;
 use App\Http\Controllers\Web\PinjamanController;
@@ -113,6 +114,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->group(function () {
                 Route::get('/', [TransaksiKasController::class, 'index'])->name('index');
                 Route::post('/', [TransaksiKasController::class, 'store'])->name('store');
+            });
+
+        Route::prefix('laporan')
+            ->name('laporan.')
+            ->group(function () {   
+                Route::get('/transaksi-kas-report', [ExportController::class, 'transaksiKasReport'])
+                    ->name('transaksi-kas.report');
+
+                Route::get('/transaksi-kas/export', [ExportController::class, 'transaksiKasExport'])
+                    ->name('transaksi-kas.export');
             });
 
         Route::middleware(['auth', 'role:super-admin'])

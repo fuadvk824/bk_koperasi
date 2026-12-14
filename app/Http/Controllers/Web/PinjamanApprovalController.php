@@ -74,7 +74,6 @@ class PinjamanApprovalController extends Controller
                     throw new \RuntimeException('Pengajuan pinjaman sudah diproses.');
                 }
 
-                // ===== DITOLAK =====
                 if ($validated['status_approval'] === 'ditolak') {
                     $pinjaman->update([
                         'status_approval'  => 'ditolak',
@@ -83,12 +82,10 @@ class PinjamanApprovalController extends Controller
                     return;
                 }
 
-                // ===== DISETUJUI =====
                 if (Angsuran::where('pinjaman_id', $pinjaman->id)->exists()) {
                     throw new \RuntimeException('Jadwal angsuran untuk pinjaman ini sudah ada.');
                 }
 
-                // Tanggal pencairan = tanggal disetujui
                 $tanggalPencairan = Carbon::today();
 
                 $lama             = (int) $pinjaman->lama_angsuran;
@@ -96,11 +93,9 @@ class PinjamanApprovalController extends Controller
                 $angsuranBulat    = (float) $pinjaman->angsuran_per_bulan;
                 $angsuranTerakhir = (float) $pinjaman->angsuran_bulan_terakhir;
 
-                // Pokok dibulatkan ke bawah per 100, sisa masuk ke angsuran terakhir
                 $pokokBulat = floor(($jumlahPinjaman / $lama) / 100) * 100;
                 $sisaPokok  = $jumlahPinjaman - ($pokokBulat * $lama);
 
-                // Angsuran pertama mulai bulan depan
                 $start = $tanggalPencairan->copy()->startOfMonth()->addMonth();
 
                 for ($i = 0; $i < $lama; $i++) {

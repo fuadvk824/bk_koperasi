@@ -57,8 +57,6 @@ class UserController extends Controller
                 $request->filled('status') && $request->status !== 'all',
                 fn($q) => $q->where('status', $request->status)
             )
-
-            // Filter berdasarkan bulan dan tahun jika dipilih
             ->when($awalBulan && $akhirBulan, function ($q) use ($awalBulan, $akhirBulan) {
                 $q->whereNotNull('active_at')
                     ->whereBetween('active_at', [$awalBulan, $akhirBulan])
@@ -140,14 +138,12 @@ class UserController extends Controller
         ]);
 
         DB::transaction(function () use ($validated) {
-            // Pengaturan baru selalu berlaku mulai awal bulan ini.
             $awalBulanIni = now()->startOfMonth()->toDateString();
             $akhirBulanLalu = now()
                 ->startOfMonth()
                 ->subDay()
                 ->toDateString();
 
-            // Kunci baris pengaturan untuk menghindari perubahan bersamaan.
             $pengaturanTerakhir = PengaturanKoperasi::query()
                 ->orderByDesc('berlaku_mulai')
                 ->orderByDesc('id')
@@ -157,8 +153,6 @@ class UserController extends Controller
             if ($pengaturanTerakhir) {
                 $tanggalMulaiLama = $pengaturanTerakhir->berlaku_mulai;
 
-                // Jika pengaturan bulan ini sudah ada,
-                // perbarui baris bulan ini agar periodenya tidak tumpang tindih.
                 if (
                     $tanggalMulaiLama &&
                     Carbon::parse($tanggalMulaiLama)->toDateString()
@@ -169,12 +163,10 @@ class UserController extends Controller
                     return;
                 }
 
-                // Tutup periode lama sehari sebelum bulan baru.
                 $pengaturanTerakhir->berlaku_sampai = $akhirBulanLalu;
                 $pengaturanTerakhir->save();
             }
 
-            // Buat riwayat pengaturan baru.
             PengaturanKoperasi::create([
                 'simpanan_wajib' => $validated['simpanan_wajib'],
                 'bunga_pinjaman' => $validated['bunga_pinjaman'],
@@ -203,7 +195,6 @@ class UserController extends Controller
             unset($data['office_id']);
         }
 
-        // Jangan tampilkan role
         unset($data['role_id']);
         unset($data['role']);
 
@@ -219,7 +210,6 @@ class UserController extends Controller
         ]);
 
         DB::transaction(function () use ($validated) {
-            // Membuat email otomatis dari nama anggota
             $namaEmail = \Illuminate\Support\Str::slug(
                 $validated['name'],
                 ''
@@ -229,7 +219,6 @@ class UserController extends Controller
 
             $domain = 'gmail.com';
 
-            // Membuat email unik
             do {
                 $kodeAcak = strtolower(
                     \Illuminate\Support\Str::random(3)
@@ -238,7 +227,6 @@ class UserController extends Controller
                 $email = $namaEmail . $kodeAcak . '@' . $domain;
             } while (User::where('email', $email)->exists());
 
-            // Membuat nomor anggota otomatis
             $nomorAnggota = $this->generateNomorAnggota();
 
             $user = User::create([
@@ -284,7 +272,6 @@ class UserController extends Controller
             return back()->with('error', 'Tidak bisa ubah user super-admin');
         }
 
-        // User inactive tidak boleh diaktifkan kembali
         if ($user->status === 'inactive' && $request->input('status') === 'active') {
             return back()->withErrors([
                 'status' => 'User yang sudah inactive tidak dapat diaktifkan kembali.',
@@ -318,7 +305,6 @@ class UserController extends Controller
             $isSuperAdmin
         ) {
 
-            // Simpan data lama untuk ActivityLog
             $oldRole = $user->getRoleNames()->first();
 
             $oldData = [
@@ -329,10 +315,8 @@ class UserController extends Controller
                 'role' => $oldRole,
             ];
 
-            // Update Office
             $user->office_id = $validated['office_id'];
 
-            // Update Status
             if ($statusBerubah) {
                 $user->status = $validated['status'];
 
@@ -344,17 +328,12 @@ class UserController extends Controller
                 }
             }
 
-            // Khusus Super Admin
             if ($isSuperAdmin) {
-
-                // Update Role
                 $user->syncRoles([$validated['role']]);
             }
 
-            // Simpan User
             $user->save();
 
-            // Data baru untuk ActivityLog
             $newData = [
                 'office_id' => $user->office_id,
                 'status' => $user->status,
@@ -363,7 +342,6 @@ class UserController extends Controller
                 'role' => $user->getRoleNames()->first(),
             ];
 
-            // ActivityLog hanya dibuat jika perubahan dilakukan bukan oleh Super Admin
             if (!$isSuperAdmin && $oldData != $newData) {
                 ActivityLog::create([
                     'by_admin' => Auth::id(),
@@ -414,7 +392,6 @@ class UserController extends Controller
             abort(403, 'Anda tidak memiliki akses untuk reset password.');
         }
 
-        // Validasi email
         if (!$this->isValidEmailDomain($user->email)) {
             return back()->with(
                 'error',
@@ -422,17 +399,14 @@ class UserController extends Controller
             );
         }
 
-        // Generate password random 6 karakter
         $plainPassword = Str::random(6);
 
         try {
             DB::transaction(function () use ($user, $plainPassword) {
 
-                // Simpan password baru dalam bentuk hash
                 $user->password = Hash::make($plainPassword);
                 $user->save();
 
-                // Kirim password baru ke email user
                 Mail::to($user->email)->send(
                     new UserPasswordResetMail($user, $plainPassword)
                 );

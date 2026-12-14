@@ -41,27 +41,6 @@ class SimpananController extends Controller
         $simpananSukarela = (float) $ringkasan->simpanan_sukarela;
         $simpananModal = (float) $ringkasan->simpanan_modal;
 
-        // $data = DB::table('simpanan')
-        //     ->where('user_id', $user->id)
-        //     ->select([
-        //         'id',
-        //         'jenis',
-        //         'jumlah',
-        //         'tanggal',
-        //         'status_approval',
-        //     ])
-        //     ->orderByDesc('tanggal')
-        //     ->orderByDesc('id')
-        //     ->get()
-        //     ->map(function ($item) {
-        //         return [
-        //             'id' => $item->id,
-        //             'jenis' => $item->jenis,
-        //             'jumlah' => (float) $item->jumlah,
-        //             'tanggal' => $item->tanggal,
-        //             'status_approval' => $item->status_approval,
-        //         ];
-        //     });
         $data = DB::table('simpanan')
             ->where('user_id', $user->id)
             ->select([

@@ -51,10 +51,6 @@ class TransaksiKasController extends Controller
 
         $data = (clone $query)->orderBy('tanggal', 'desc')->paginate($perPage)->withQueryString();
 
-        // $activeQuery = (clone $query)->whereHas('user', function ($q) {
-        //     $q->where('status', 'active');
-        // });
-
         $kasMasuk = (clone $query)->where('jenis', 'masuk')->sum('jumlah');
         $kasKeluar = (clone $query)->where('jenis', 'keluar')->sum('jumlah');
         $saldoKas = $kasMasuk - $kasKeluar;
@@ -115,4 +111,5 @@ class TransaksiKasController extends Controller
 
         return redirect()->back()->with('success', 'Mutasi kas berhasil ditambahkan.');
     }
+
 }

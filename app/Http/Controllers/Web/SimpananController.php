@@ -166,7 +166,6 @@ class SimpananController extends Controller
                     'nama' => $user->name,
                     'status' => $user->status,
 
-                    // Tambahkan tanggal keanggotaan
                     'active_at' => $user->active_at?->format('Y-m-d'),
                     'inactive_at' => $user->inactive_at?->format('Y-m-d'),
 
