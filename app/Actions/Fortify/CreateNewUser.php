@@ -36,7 +36,7 @@ class CreateNewUser implements CreatesNewUsers
     public function create(array $input): User
     {
         throw ValidationException::withMessages([
-            'email' => ['Registration is currently unavailable. Please try again later.'],
+            'email' => ['Silahkan hubungi admin, unutk mendaftar sebagai anggota koperasi'],
         ]);
     }
 }

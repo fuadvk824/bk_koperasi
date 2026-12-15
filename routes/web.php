@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\PengaturanKoperasiController;
 use App\Http\Controllers\Web\AnggotaController;
 use App\Http\Controllers\Web\AngsuranController;
 use App\Http\Controllers\Web\BerandaController;
@@ -10,10 +9,8 @@ use App\Http\Controllers\Web\ExportController;
 use App\Http\Controllers\Web\LetterController;
 use App\Http\Controllers\Web\PinjamanApprovalController;
 use App\Http\Controllers\Web\PinjamanController;
-use App\Http\Controllers\Web\RiwayatAktivitasController;
 use App\Http\Controllers\Web\SimpananApprovalController;
 use App\Http\Controllers\Web\SimpananController;
-use App\Http\Controllers\Web\SimpananDuplikatController;
 use App\Http\Controllers\Web\TransaksiKasController;
 use App\Http\Controllers\Web\UserController;
 use App\Http\Controllers\Web\UserPreferenceController;

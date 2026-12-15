@@ -8,11 +8,9 @@ use App\Http\Controllers\Api\PinjamanController;
 use App\Http\Controllers\Api\AngsuranController;
 use App\Http\Controllers\Api\AppVersionController;
 
-// Endpoint publik
 Route::get('/app-version', [AppVersionController::class, 'latest']);
 Route::post('/login', [AuthController::class, 'login']);
 
-// Endpoint yang wajib memakai token Sanctum
 Route::middleware(['auth:sanctum', 'role:admin|super-admin|user'])->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);

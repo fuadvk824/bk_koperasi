@@ -14,7 +14,6 @@
                 <table width="500" cellpadding="0" cellspacing="0"
                     style="background:#ffffff;border-radius:10px;overflow:hidden;">
 
-                    <!-- Header -->
                     <tr>
                         <td align="center" style="padding:24px;background:#2563eb;">
                             <h2 style="margin:0;color:#ffffff;">
@@ -23,7 +22,6 @@
                         </td>
                     </tr>
 
-                    <!-- Content -->
                     <tr>
                         <td style="padding:24px;color:#333;">
 
@@ -44,7 +42,6 @@
                                 masuk kembali ke aplikasi.
                             </p>
 
-                            <!-- Account Information -->
                             <table cellpadding="8" cellspacing="0"
                                 style="margin:16px 0;background:#f8fafc;width:100%;border-radius:6px;">
 
@@ -69,7 +66,6 @@
                                 password baru untuk mengakses aplikasi.
                             </p>
 
-                            <!-- APK Download Section -->
                             <table width="100%" cellpadding="0" cellspacing="0"
                                 style="margin:24px 0;background:#eff6ff;border-radius:8px;">
                                 <tr>
@@ -85,7 +81,7 @@
                                             Silakan download dan instal aplikasi melalui tombol berikut.
                                         </p>
 
-                                        <a href="https://drive.google.com/drive/folders/1OwvG02GgS447KgYDmLYDoNJr0MThNAXx?usp=drive_link"
+                                        <a href="https://drive.google.com/drive/folders/1OwvG02GgS447KgYDmLYDoNJr0MThNAXx?usp=sharing"
                                             style="display:inline-block;background:#2563eb;color:#ffffff;
                                             text-decoration:none;padding:13px 25px;border-radius:6px;
                                             font-weight:bold;font-size:14px;">
