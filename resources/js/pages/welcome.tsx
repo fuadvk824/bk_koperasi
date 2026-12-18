@@ -1,6 +1,6 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { dashboard, login, register } from '@/routes';
-import { ChartNoAxesCombined, ShieldCheck, Users, Zap } from 'lucide-react';
+import { ChartNoAxesCombined, ShieldCheck, Smartphone, Users, Zap } from 'lucide-react';
 
 export default function Welcome({ canRegister = true }: { canRegister?: boolean }) {
     const { auth } = usePage().props;
@@ -96,13 +96,22 @@ export default function Welcome({ canRegister = true }: { canRegister?: boolean 
                             </p>
 
                             <div className="mt-8 flex flex-wrap items-center gap-4">
-                                <Link
-                                    href={auth.user ? dashboard() : login()}
+                                <a
+                                    href="https://drive.google.com/file/d/1w6wT4hlHSzTnf4jAluztaZJGw1ZC7w_b/view?usp=sharing"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
                                     className="inline-flex items-center justify-center gap-3 rounded-full bg-[#10B981] px-7 py-3.5 font-bold text-[#020617] shadow-lg shadow-emerald-950/40 transition duration-300 hover:-translate-y-1 hover:bg-emerald-300"
                                 >
-                                    <span className="text-xl">→</span>
-                                    Login Sekarang
-                                </Link>
+                                    <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        viewBox="0 0 24 24"
+                                        className="h-6 w-6"
+                                        fill="currentColor"
+                                    >
+                                        <path d="M7.5 8.5 5.7 5.4a.5.5 0 0 1 .86-.5l1.9 3.3a7.2 7.2 0 0 1 7.08 0l1.9-3.3a.5.5 0 0 1 .86.5l-1.8 3.1A7.5 7.5 0 0 1 20 15H4a7.5 7.5 0 0 1 3.5-6.5ZM8 11a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6Zm8 0a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6ZM4 16h16v1a2 2 0 0 1-2 2h-1v2a1 1 0 0 1-2 0v-2H9v2a1 1 0 0 1-2 0v-2H6a2 2 0 0 1-2-2v-1Z" />
+                                    </svg>
+                                    Download Aplikasi
+                                </a>
 
                                 {canRegister && !auth.user && (
                                     <Link
@@ -140,61 +149,3 @@ export default function Welcome({ canRegister = true }: { canRegister?: boolean 
         </>
     );
 }
-
-// import { Head, Link, usePage } from '@inertiajs/react';
-// import { dashboard, login, register } from '@/routes';
-
-// export default function Welcome({ canRegister = true }: { canRegister?: boolean }) {
-//     const { auth } = usePage().props;
-
-//     return (
-//         <>
-//             <Head title="Welcome">
-//                 <link rel="preconnect" href="https://fonts.bunny.net" />
-//                 <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet" />
-//             </Head>
-//             <div className="flex min-h-screen flex-col items-center bg-[#FDFDFC] p-6 text-[#1b1b18] lg:justify-center lg:p-8 dark:bg-[#0a0a0a]">
-//                 <header className="mb-6 w-full text-sm not-has-[nav]:hidden lg:max-w-7xl">
-//                     <nav className="flex items-center justify-between">
-
-//                         <div className="flex items-center">
-//                             <img src="/logo/long.png" alt="logo" width={120} className="block dark:hidden" />
-//                             <img src="/logo/logodark.png" alt="logo dark" width={120} className="hidden dark:block" />
-//                         </div>
-//                         <div className="flex items-center gap-4">
-//                             {auth.user ? (
-//                                 <Link
-//                                     href={dashboard()}
-//                                     className="inline-block rounded-sm border border-[#19140035] px-5 py-1.5 text-sm leading-normal text-[#1b1b18] hover:border-[#1915014a] dark:border-[#3E3E3A] dark:text-[#EDEDEC] dark:hover:border-[#62605b]"
-//                                 >
-//                                     Dashboard
-//                                 </Link>
-//                             ) : (
-//                                 <>
-//                                     <Link
-//                                         href={login()}
-//                                         className="inline-block rounded-sm border border-transparent px-5 py-1.5 text-sm leading-normal text-[#1b1b18] hover:border-[#19140035] dark:text-[#EDEDEC] dark:hover:border-[#3E3E3A]"
-//                                     >
-//                                         Log in
-//                                     </Link>
-//                                     {canRegister && (
-//                                         <Link
-//                                             href={register()}
-//                                             className="inline-block rounded-sm border border-[#19140035] px-5 py-1.5 text-sm leading-normal text-[#1b1b18] hover:border-[#1915014a] dark:border-[#3E3E3A] dark:text-[#EDEDEC] dark:hover:border-[#62605b]"
-//                                         >
-//                                             Register
-//                                         </Link>
-//                                     )}
-//                                 </>
-//                             )}
-//                         </div>
-//                     </nav>
-//                 </header>
-//                 <div className="flex w-full items-center justify-center opacity-100 transition-opacity duration-750 lg:grow starting:opacity-0">
-//                     <main className="flex w-full max-w-80 flex-col-reverse items-center lg:max-w-4xl lg:flex-row"></main>
-//                 </div>
-//                 <div className="hidden h-14.5 lg:block"></div>
-//             </div>
-//         </>
-//     );
-// }

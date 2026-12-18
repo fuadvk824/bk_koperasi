@@ -2,15 +2,13 @@
 
 namespace App\Console\Commands;
 
-use App\Services\GoogleDriveService;
 use Illuminate\Console\Command;
-
+use Symfony\Component\Process\Process;
 
 class BackupDatabase extends Command
 {
     protected $signature = 'db:backup';
-
-    protected $description = 'Backup database ke storage Laravel';
+    protected $description = 'Backup database koperasi ke folder storage/app/backup';
 
     public function handle()
     {
@@ -25,48 +23,81 @@ class BackupDatabase extends Command
 
         $mysqldump = 'C:\\laragon\\bin\\mysql\\mysql-8.0.30-winx64\\bin\\mysqldump.exe';
 
-        $host = env('DB_HOST');
-        $port = env('DB_PORT', 3306);
-        $username = env('DB_USERNAME');
-        $password = env('DB_PASSWORD');
-        $database = env('DB_DATABASE');
-
-        $passwordOption = $password !== ''
-            ? '-p' . escapeshellarg($password)
-            : '';
-
-        $command = sprintf(
-            '"%s" -h%s -P%s -u%s %s %s > "%s" 2>&1',
-            $mysqldump,
-            escapeshellarg($host),
-            escapeshellarg($port),
-            escapeshellarg($username),
-            $passwordOption,
-            escapeshellarg($database),
-            $path
-        );
-
-        exec($command, $output, $resultCode);
-
-        if (
-            $resultCode !== 0 ||
-            !file_exists($path) ||
-            filesize($path) === 0
-        ) {
-            if (file_exists($path)) {
-                unlink($path);
-            }
-
-            $this->error('Backup database gagal.');
-
+        if (!file_exists($mysqldump)) {
+            $this->error('File mysqldump.exe tidak ditemukan: ' . $mysqldump);
             return Command::FAILURE;
         }
 
-        $this->info('Backup database berhasil!');
-        $this->info('File: ' . $path);
+        $host = config('database.connections.mysql.host');
+        $port = config('database.connections.mysql.port');
+        $username = config('database.connections.mysql.username');
+        $password = config('database.connections.mysql.password');
+        $database = config('database.connections.mysql.database');
 
-        return Command::SUCCESS;
+        $process = new Process([
+            $mysqldump,
+            '-h',
+            $host,
+            '-P',
+            (string) $port,
+            '-u',
+            $username,
+            $database,
+        ]);
+
+        if ($password !== null && $password !== '') {
+            $process->setEnv([
+                'MYSQL_PWD' => $password,
+            ]);
+        }
+
+        try {
+            $process->run();
+
+            if (!$process->isSuccessful()) {
+                $this->error('Backup database gagal.');
+                $this->error($process->getErrorOutput());
+
+                return Command::FAILURE;
+            }
+
+            file_put_contents($path, $process->getOutput());
+
+            if (!file_exists($path) || filesize($path) === 0) {
+                $this->error('File backup kosong atau gagal dibuat.');
+
+                if (file_exists($path)) {
+                    unlink($path);
+                }
+
+                return Command::FAILURE;
+            }
+
+            $this->info('Backup database berhasil!');
+            $this->info('Lokasi: ' . $path);
+            $this->info('Ukuran: ' . round(filesize($path) / 1024, 2) . ' KB');
+
+            $files = glob($backupDir . DIRECTORY_SEPARATOR . '*.sql');
+
+            usort($files, function ($a, $b) {
+                return filemtime($b) <=> filemtime($a);
+            });
+
+            $oldFiles = array_slice($files, 7);
+
+            foreach ($oldFiles as $oldFile) {
+                if (unlink($oldFile)) {
+                    $this->info('Backup lama dihapus: ' . basename($oldFile));
+                }
+            }
+
+            $this->info('Total backup tersimpan: ' . min(count($files), 7));
+
+            return Command::SUCCESS;
+        } catch (\Throwable $e) {
+            $this->error($e->getMessage());
+
+            return Command::FAILURE;
+        }
     }
 }
-
- 
